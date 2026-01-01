@@ -1,76 +1,18 @@
-<!-- ## Database Table Schema -->
-## users table
+# Realtime Chat Application (Angular 20 & Supabase)
 
-* id (uuid)
-* full_name (text)
-* avatar_url (text)
+## Student Details
+* Name: [SITI NABILAH HUDA BINTI ZAIDI]
+* Student ID: [2024406186]
+* Group: [CDCS2703A]
+* Lecturer Name: [SIR MUHAMMAD ATIF BIN RAMLAN]
 
-## Creating a users table
+---
 
-```sql
-CREATE TABLE public.users (
-   id uuid not null references auth.users on delete cascade,
-   full_name text NULL,
-   avatar_url text NULL,
-   primary key (id)
-);
-```
+## Project Background
+This project is a Realtime Chat Application built using Angular 20 as the frontend framework and Supabase/Firebase for backend services including database management and authentication.
 
-## Enable Row Level Security
+---
 
-```sql
-ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
-```
+## Discussion
+This lab activity provided valuable hands-on experience in developing a real-time chat application using Angular 20 and Supabase, particularly in understanding how real-time data synchronization works between the frontend and backend without requiring page refreshes. Several challenges were encountered, including setting up the development environment, managing dependencies, and integrating Supabase as a backend-as-a-service, but these issues improved problem-solving skills and familiarity with modern development tools. The use of Angular 20 standalone components initially required adjustment but ultimately resulted in cleaner and more maintainable code, while debugging real-time updates and data binding reinforced the importance of testing. Overall, this lab enhanced understanding of full-stack development, real-time communication systems, and modern web application workflows, providing a strong foundation for future projects.
 
-## Permit Users Access Their Profile
-
-```sql
-CREATE POLICY "Permit Users to Access Their Profile"
-  ON public.users
-  FOR SELECT
-  USING ( auth.uid() = id );
-```
-
-## Permit Users to Update Their Profile
-
-```sql
-CREATE POLICY "Permit Users to Update Their Profile"
-  ON public.users
-  FOR UPDATE
-  USING ( auth.uid() = id );
-```
-
-## Supabase Functions
-
-```sql
-CREATE
-OR REPLACE FUNCTION public.user_profile() RETURNS TRIGGER AS $$ BEGIN INSERT INTO public.users (id, full_name,avatar_url)
-VALUES
-  (
-    NEW.id,
-    NEW.raw_user_meta_data ->> 'full_name'::TEXT,
-    NEW.raw_user_meta_data ->> 'avatar_url'::TEXT,
-  );
-RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-```
-
-## Supabase Trigger
-
-```sql
-  CREATE TRIGGER
-  create_user_trigger
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE PROCEDURE
-    public.user_profile();
-```
-
-## Chat_Messages table (Real Time)
-
-* id (uuid)
-* Created At (date)
-* text (text)
-* editable (boolean)
-* sender (uuid)
